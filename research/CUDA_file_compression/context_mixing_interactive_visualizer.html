@@ -6,7 +6,17 @@
   <meta name="color-scheme" content="light">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Interactive Context Mixing Compression & Decompression Demo</title>
-  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script"></script>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']]
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome for icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -39,6 +49,7 @@
         </div>
       </div>
       <div class="flex items-center gap-2">
+          <button id="dark-toggle" class="text-xs bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded text-white transition" aria-label="Toggle dark mode">🌙</button>
         <a href="#theory" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded text-slate-200 transition">
           <i class="fa-solid fa-book-open mr-1"></i> How it Works
         </a>
@@ -132,6 +143,7 @@
         <!-- Playback Controls Bar -->
         <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-700">
           <div class="flex items-center gap-2">
+          <button id="dark-toggle" class="text-xs bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded text-white transition" aria-label="Toggle dark mode">🌙</button>
             <button id="btn-step-prev" disabled class="bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-600 px-3 py-1.5 rounded text-xs text-white font-medium flex items-center gap-1">
               <i class="fa-solid fa-backward-step"></i> Prev Bit
             </button>
@@ -821,7 +833,19 @@
 
         // Mixer
         if (elMathSumFormula) {
-          elMathSumFormula.innerHTML = `
+          // Update mixer formula with LaTeX and trigger MathJax typeset
+if (elMathSumFormula) {
+  const latex = `$$
+    S = (${step.oldWeights[0].toFixed(2)} \times ${step.m0.x.toFixed(2)}) +
+        (${step.oldWeights[1].toFixed(2)} \times ${step.m1.x.toFixed(2)}) +
+        (${step.oldWeights[2].toFixed(2)} \times ${step.m2.x.toFixed(2)}) =
+        ${step.sum.toFixed(3)}
+  $$`;
+  elMathSumFormula.textContent = latex;
+  if (window.MathJax) {
+    MathJax.typesetPromise([elMathSumFormula]);
+  }
+}
             S = (${step.oldWeights[0].toFixed(2)} &times; ${step.m0.x.toFixed(2)}) + 
                 (${step.oldWeights[1].toFixed(2)} &times; ${step.m1.x.toFixed(2)}) + 
                 (${step.oldWeights[2].toFixed(2)} &times; ${step.m2.x.toFixed(2)}) = 
@@ -954,6 +978,27 @@
       applyStepBackward();
     });
     if (elBtnPlay) elBtnPlay.addEventListener('click', toggleAutoPlay);
+      // Dark mode toggle
+      const elDarkToggle = document.getElementById('dark-toggle');
+      if (elDarkToggle) {
+        const applyTheme = () => {
+          const isDark = document.documentElement.classList.contains('dark');
+          elDarkToggle.textContent = isDark ? '☀️' : '🌙';
+          elDarkToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        };
+        const initTheme = () => {
+          const stored = localStorage.getItem('prefers-dark');
+          if (stored === 'true') document.documentElement.classList.add('dark');
+          applyTheme();
+        };
+        elDarkToggle.addEventListener('click', () => {
+          document.documentElement.classList.toggle('dark');
+          const isDark = document.documentElement.classList.contains('dark');
+          localStorage.setItem('prefers-dark', isDark ? 'true' : 'false');
+          applyTheme();
+        });
+        initTheme();
+      }
 
     if (elPresetSelect) elPresetSelect.addEventListener('change', (e) => {
       if (elInputText) elInputText.value = e.target.value;
