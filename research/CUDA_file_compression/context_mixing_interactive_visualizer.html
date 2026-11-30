@@ -8,11 +8,21 @@
   <title>Interactive Context Mixing Compression & Decompression Demo</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- KaTeX for LaTeX math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
   <!-- FontAwesome for icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
     .font-mono-code { font-family: 'Fira Code', 'Courier New', Courier, monospace; }
     .transition-all-custom { transition: all 0.3s ease-in-out; }
+    /* KaTeX dark theme overrides */
+    .katex { color: #e2e8f0; font-size: 1.05em; }
+    .katex .mathnormal { font-style: italic; }
+    .katex-display { color: #94a3b8; padding: 4px 0; }
+    .katex .tag { color: #94a3b8; }
+    .katex .lim { color: #94a3b8; }
     @keyframes pulse-highlight {
       0%, 100% { background-color: rgba(59, 130, 246, 0.15); }
       50% { background-color: rgba(59, 130, 246, 0.35); }
@@ -449,6 +459,16 @@
 
   <!-- JavaScript Logic -->
   <script>
+    // Render all LaTeX math with KaTeX after DOM loads
+    document.addEventListener("DOMContentLoaded", function() {
+      renderMathInElement(document.body, {
+        delimiters: [
+          {left: "$", right: "$", display: false},
+          {left: "\\[", right: "\\]", display: true}
+        ],
+        throwOnError: false
+      });
+    });
     // --- Helper Math Functions ---
     function stretch(p) {
       // Clamp probability to avoid infinity
