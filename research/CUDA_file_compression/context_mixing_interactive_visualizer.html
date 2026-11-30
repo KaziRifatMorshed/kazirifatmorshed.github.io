@@ -341,6 +341,16 @@
             </div>
           </div>
 
+          <!-- Step-by-Step Explanation -->
+          <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 shadow-xl space-y-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2 border-b border-slate-700 pb-2">
+              <i class="fa-solid fa-lightbulb text-yellow-400"></i> What Happened in This Step
+            </h3>
+            <div id="step-explanation" class="text-xs text-slate-300 leading-relaxed space-y-1">
+              <span class="text-slate-400">Run a step to see the explanation here.</span>
+            </div>
+          </div>
+
           <!-- Real-Time Shannon Entropy & Compressed Bits -->
           <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 shadow-xl space-y-4">
             <h3 class="text-sm font-bold text-white flex items-center gap-2 border-b border-slate-700 pb-3">
@@ -778,6 +788,7 @@
 
       updateBitStreamVisuals();
       updateUI(step);
+      updateStepExplanation(step);
     }
 
     function applyStepBackward() {
@@ -805,10 +816,50 @@
       state.currentIndex--;
 
       updateBitStreamVisuals();
-      
-      // Get step state for index after step back
-      const currentStep = computeCurrentBitStep();
-      updateUI(currentStep);
+
+      // After rewinding, show explanation for the step now at the current index
+      const stepAtCurrent = computeCurrentBitStep();
+      updateUI(stepAtCurrent);
+      updateStepExplanation(stepAtCurrent);
+    }
+
+    function updateStepExplanation(step) {
+      const el = document.getElementById('step-explanation');
+      if (!el) return;
+      if (!step) {
+        el.innerHTML = '<span class="text-slate-400">Ready to process bit ' + state.currentIndex + '.</span>';
+        return;
+      }
+      const bit = step.y;
+      const p1 = step.final_p1;
+      const p0 = step.final_p0;
+      const predBit = p1 >= 0.5 ? 1 : 0;
+      const correct = predBit === bit;
+      const bitCost = step.bitCost;
+      const infoMsg = bit === 1
+        ? 'To encode a <b>1</b> when P(1)=' + p1.toFixed(3) + ', we spend ' + bitCost.toFixed(3) + ' bits of information (less if the model was confident).'
+        : 'To encode a <b>0</b> when P(0)=' + p0.toFixed(3) + ', we spend ' + bitCost.toFixed(3) + ' bits of information (less if the model was confident).';
+      const strength = Math.abs(step.sum) < 0.5 ? 'weak' : Math.abs(step.sum) < 2 ? 'moderate' : 'strong';
+      const mixDir = step.sum >= 0 ? 'toward 1' : 'toward 0';
+      const ctx1 = step.m1.ctx === 'NONE' ? 'no previous bit yet' : 'previous bit = ' + step.m1.ctx;
+      const ctx2 = step.m2.ctx === 'NONE' ? 'no 2-bit history yet' : 'last two bits = ' + step.m2.ctx;
+      const wUsed = step.oldWeights;
+      const explainedModels = [
+        '<b>Order-0</b> (global): P(1)=' + step.m0.p1.toFixed(3) + ', stretched logit x0=' + step.m0.x.toFixed(3) + ', weight ' + wUsed[0].toFixed(2),
+        '<b>Order-1</b> (1-bit context, ' + ctx1 + '): P(1)=' + step.m1.p1.toFixed(3) + ', x1=' + step.m1.x.toFixed(3) + ', weight ' + wUsed[1].toFixed(2),
+        '<b>Order-2</b> (2-bit context, ' + ctx2 + '): P(1)=' + step.m2.p1.toFixed(3) + ', x2=' + step.m2.x.toFixed(3) + ', weight ' + wUsed[2].toFixed(2)
+      ];
+      el.innerHTML = [
+        '<b>Bit #' + step.idx + ' = ' + bit + '</b>. Mixer predicted P(1)=' + p1.toFixed(3) + ', guessed ' + predBit + ', so it was ' + (correct ? 'right' : 'wrong') + '.',
+        'Encoding cost = −log₂ P(actual) = <b>' + bitCost.toFixed(3) + ' bits</b>. ' + (bitCost < 0.3 ? 'Confident about the true bit — cheap.' : bitCost < 0.8 ? 'Somewhat confident.' : 'Unsure — close to the 1-bit maximum.'),
+        'Each model reports P(1), then stretches it to logit x = ln(P/(1−P)) so confident guesses become large numbers that can dominate the mix:',
+        explainedModels.join('<br>'),
+        'S = ' + wUsed[0].toFixed(2) + '·' + step.m0.x.toFixed(2) + ' + ' + wUsed[1].toFixed(2) + '·' + step.m1.x.toFixed(2) + ' + ' + wUsed[2].toFixed(2) + '·' + step.m2.x.toFixed(2) + ' = <b>' + step.sum.toFixed(3) + '</b>. |S|=' + Math.abs(step.sum).toFixed(3) + ' is a ' + strength + ' pull ' + mixDir + '.',
+        'Squash: P(1) = 1/(1+e^−S) = ' + p1.toFixed(3) + '.',
+        'Weights update: Δwᵢ = η·xᵢ·(y−P(1)), η=' + state.learningRate.toFixed(2) + '. Error=' + (bit - p1).toFixed(3) + '. Confident-wrong models lose weight; confident-right ones gain.',
+        'Deltas: Δw₀=' + step.dw[0].toFixed(4) + (step.dw[0] >= 0 ? '+' : '') + ' | Δw₁=' + step.dw[1].toFixed(4) + (step.dw[1] >= 0 ? '+' : '') + ' | Δw₂=' + step.dw[2].toFixed(4) + (step.dw[2] >= 0 ? '+' : '') + '.',
+        'Over many bits the mixer learns which context length predicts best for this data, and the decompressor updates identically so the stream stays lossless.' + (state.history.length > 1 ? ' Previous step deltas: ' + document.getElementById('weight-delta-log').innerHTML.replace(/<br>/g, ' | ') : '')
+      ].join('<br>');
     }
 
     function updateUI(step) {
