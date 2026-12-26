@@ -75,6 +75,24 @@
     background: #ffe4e6;
 }
 
+.music-player-youtube-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid #000;
+    border-radius: 9999px;
+    background: #fff;
+    color: #111;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.music-player-youtube-link:hover {
+    background: #ffe4e6;
+}
+
 .music-player-dialog iframe {
     display: block;
     width: 100%;

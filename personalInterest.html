@@ -278,13 +278,20 @@ title: Personal Interests of Kazi Rifat Morshed
 <dialog id="personal-interest-video-player" class="music-player-dialog" aria-labelledby="personal-interest-video-title" closedby="any">
   <div class="music-player-header">
     <h2 id="personal-interest-video-title">Video player</h2>
-    <form method="dialog">
-      <button type="submit" class="music-player-close" aria-label="Close player" title="Close player">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-      </button>
-    </form>
+    <div class="flex items-center gap-2">
+      <a id="personal-interest-open-youtube" href="https://youtube.com" target="_blank" rel="noopener" class="music-player-youtube-link">
+        <i class="fa-brands fa-youtube" aria-hidden="true"></i>
+        Open on YouTube
+      </a>
+      <form method="dialog">
+        <button type="submit" class="music-player-close" aria-label="Close player" title="Close player">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </form>
+    </div>
   </div>
   <iframe
+    id="personal-interest-video-frame"
     title="YouTube video player"
     frameborder="0"
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -293,13 +300,17 @@ title: Personal Interests of Kazi Rifat Morshed
   ></iframe>
 </dialog>
 
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
   (() => {
     const dialog = document.getElementById("personal-interest-video-player");
-    const player = dialog?.querySelector("iframe");
+    let player = dialog?.querySelector("iframe");
     const title = document.getElementById("personal-interest-video-title");
+    const youtubeLink = document.getElementById("personal-interest-open-youtube");
 
-    if (!dialog || !player || !title) return;
+    if (!dialog || !player || !title || !youtubeLink) return;
+
+    let youtubePlayer = null;
 
     const getYouTubeId = (url) => {
       try {
@@ -322,13 +333,36 @@ title: Personal Interests of Kazi Rifat Morshed
         event.preventDefault();
         title.textContent = link.textContent.trim() || "YouTube video";
         player.title = `${title.textContent} - YouTube video player`;
-        player.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+        youtubeLink.href = link.href;
+        player.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&enablejsapi=1`;
         dialog.showModal();
+
+        if (window.YT?.Player) {
+          youtubePlayer?.destroy();
+          youtubePlayer = new window.YT.Player("personal-interest-video-frame", {
+            events: {
+              onError: () => {
+                player.removeAttribute("src");
+                player.hidden = true;
+              }
+            }
+          });
+          player = dialog.querySelector("iframe");
+        }
       });
     }
 
+    youtubeLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (youtubeLink.href && youtubeLink.href !== "https://youtube.com/") {
+        window.open(youtubeLink.href, "_blank", "noopener,noreferrer");
+      }
+    });
+
     dialog.addEventListener("close", () => {
       player.removeAttribute("src");
+      player.hidden = false;
+      youtubePlayer = null;
     });
 
     if (!("closedBy" in HTMLDialogElement.prototype)) {
