@@ -143,6 +143,11 @@ title: Personal Interests of Kazi Rifat Morshed
 
   <h2 class="text-2xl font-bold mt-4 mb-2 border-b border-gray-400 pb-1">Favorite Music:</h2>
   <ul class="list-disc list-inside space-y-1 text-sm mb-4">
+    <li>
+      <a href="https://youtu.be/XKUg_D88m8w?si=UGasas58uJu7064C" class="text-black underline hover:text-rose-600">
+        October | Still Life
+      </a>
+    </li>
     <li><a href="https://youtu.be/FSVHx23ByhM?si=aFbwdVZrMunH5NTH" class="text-black underline">Ezio's family by Jesper Kyd (Most Fev)</a></li>
     <li><a href="https://youtu.be/B0MDoJE84nE?si=VeaBJCAg1x54hJuE" class="text-black underline">Citycell theme song</a></li>
     <li><a href="https://youtu.be/Rbo2AoehmAg?si=TkE4JRSshHuPV4yb" class="text-black underline">Shunte Ki Pao | Banglalink</a></li>
@@ -269,3 +274,77 @@ title: Personal Interests of Kazi Rifat Morshed
     করবো।" - Raihan Rahee (NSTU)
   </p>
 </main>
+
+<dialog id="personal-interest-video-player" class="music-player-dialog" aria-labelledby="personal-interest-video-title" closedby="any">
+  <div class="music-player-header">
+    <h2 id="personal-interest-video-title">Video player</h2>
+    <form method="dialog">
+      <button type="submit" class="music-player-close" aria-label="Close player" title="Close player">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </form>
+  </div>
+  <iframe
+    title="YouTube video player"
+    frameborder="0"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen
+  ></iframe>
+</dialog>
+
+<script>
+  (() => {
+    const dialog = document.getElementById("personal-interest-video-player");
+    const player = dialog?.querySelector("iframe");
+    const title = document.getElementById("personal-interest-video-title");
+
+    if (!dialog || !player || !title) return;
+
+    const getYouTubeId = (url) => {
+      try {
+        const parsed = new URL(url, window.location.href);
+        if (parsed.hostname === "youtu.be") {
+          return parsed.pathname.slice(1).split("/")[0];
+        }
+        if (parsed.hostname.endsWith("youtube.com")) {
+          return parsed.searchParams.get("v") || parsed.pathname.match(/^\/embed\/([^/?]+)/)?.[1] || "";
+        }
+      } catch (_) {}
+      return "";
+    };
+
+    for (const link of document.querySelectorAll('a[href*="youtu"], a[href*="youtube.com"]')) {
+      link.addEventListener("click", (event) => {
+        const videoId = getYouTubeId(link.href);
+        if (!videoId) return;
+
+        event.preventDefault();
+        title.textContent = link.textContent.trim() || "YouTube video";
+        player.title = `${title.textContent} - YouTube video player`;
+        player.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+        dialog.showModal();
+      });
+    }
+
+    dialog.addEventListener("close", () => {
+      player.removeAttribute("src");
+    });
+
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      let pressedOutside = false;
+      const isOutside = (event) => {
+        const rect = dialog.getBoundingClientRect();
+        return event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom;
+      };
+
+      dialog.addEventListener("pointerdown", (event) => {
+        pressedOutside = isOutside(event);
+      });
+      dialog.addEventListener("pointerup", (event) => {
+        if (pressedOutside && isOutside(event)) dialog.close();
+      });
+    }
+  })();
+</script>

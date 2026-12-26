@@ -28,3 +28,58 @@
         background: rgba(0, 0, 0, 0.521);
     }
 }
+
+.music-player-dialog {
+    width: min(900px, calc(100vw - 2rem));
+    max-width: 900px;
+    margin: auto;
+    padding: 0.75rem;
+    border: 1px solid #000;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.35);
+    overscroll-behavior: contain;
+}
+
+.music-player-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.72);
+}
+
+.music-player-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.65rem;
+}
+
+.music-player-header h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.music-player-close {
+    display: inline-flex;
+    width: 2.25rem;
+    height: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #000;
+    border-radius: 9999px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.music-player-close:hover {
+    background: #ffe4e6;
+}
+
+.music-player-dialog iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 0.75rem;
+    background: #000;
+}
